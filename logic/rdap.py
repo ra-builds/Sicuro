@@ -11,6 +11,7 @@ rdap.py - Phase C2 (part 2): how OLD is a domain? (RDAP = modern WHOIS)
   them as "age unknown" (yellow), never as safe.
 - Only successful answers are cached (24 hours).
 """
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
@@ -51,7 +52,9 @@ def _registration_date(data: dict) -> Optional[str]:
 
 
 def _days_since(date_str: str, now: datetime) -> int:
-    d = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+    s = date_str.strip().replace("Z", "+00:00")
+    s = re.sub(r"(\.\d+)(?=[+-]\d\d:\d\d$|$)", "", s)   # drop ".0" / ".648" (fraction of a second)
+    d = datetime.fromisoformat(s)
     if d.tzinfo is None:
         d = d.replace(tzinfo=timezone.utc)
     return max((now - d).days, 0)

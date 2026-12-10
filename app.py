@@ -2,7 +2,7 @@ import streamlit as st
 
 from i18n import TEXT
 from logic.extractor import MAX_LINKS, extract_links
-from logic.virustotal import check_url
+from logic.virustotal import check_url_with_scan
 
 st.set_page_config(page_title="Sicuro?", page_icon="🛡️")
 
@@ -43,6 +43,9 @@ def show_verdict(link, result):
     elif link.is_shortener:
         st.warning(t["short_title"])
         st.write(t["short_text"])
+    elif result.status == "pending":
+        st.warning(t["pending_title"])
+        st.write(t["pending_text"])
     elif result.status == "unknown":
         st.warning(t["unknown_title"])
         st.write(t["unknown_text"])
@@ -68,10 +71,13 @@ if st.button(t["button"], type="primary"):
     if len(all_links) > MAX_LINKS:
         st.caption(t["too_many"].format(n=MAX_LINKS))
 
+    scans_left = 1   # a live scan costs 3 requests; the free key allows 4 per minute
     for link in links:
         st.code(link.url, language=None)  # shown as text, NOT clickable (safer)
         with st.spinner(t["loading"]):
-            result = check_url(link.url, API_KEY)
+            result = check_url_with_scan(link.url, API_KEY, allow_scan=scans_left > 0)
+        if result.fresh_scan:
+            scans_left -= 1
         show_verdict(link, result)
         if result.status == "rate_limited":
             break  # don't keep hammering the service

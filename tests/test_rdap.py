@@ -67,3 +67,8 @@ def test_timeout_is_set():
     with patch("logic.rdap.requests.get", return_value=resp(404)) as g:
         rdap._fetch_age("example.com", now=NOW)
     assert g.call_args.kwargs["timeout"] == rdap.TIMEOUT_SECONDS
+
+def test_real_registry_date_formats():
+    for s in ["2014-03-20T12:59:17.0Z", "2013-09-16T14:21:26.648Z", "1997-09-15T04:00:00Z"]:
+        assert rdap._days_since(s, NOW) > 4000
+    assert rdap._days_since("2026-11-30T10:00:00+01:00", NOW) == 9
