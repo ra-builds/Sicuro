@@ -1,7 +1,11 @@
 import streamlit as st
 
 from i18n import TEXT
+from logic.domain_analysis import analyze_domain
 from logic.extractor import MAX_LINKS, extract_links
+from logic.rdap import AgeResult, domain_age
+from logic.scoring import score, worst
+from logic.text_analysis import analyze_text
 from logic.virustotal import check_url_with_scan
 
 st.set_page_config(page_title="Sicuro?", page_icon="🛡️")
@@ -33,25 +37,23 @@ ERROR_TEXT = {
 }
 
 
-def show_verdict(link, result):
-    """TEMPORARY simple rules. The real scoring engine comes in Phase C4."""
-    if result.status in ERROR_TEXT:
-        st.warning(t[ERROR_TEXT[result.status]])
-    elif result.status == "found" and (result.malicious > 0 or result.suspicious > 0):
+def show_verdict(verdict, vt):
+    if verdict.level == "red":
         st.error(t["danger_title"])
         st.write(t["danger_text"])
-    elif link.is_shortener:
-        st.warning(t["short_title"])
-        st.write(t["short_text"])
-    elif result.status == "pending":
-        st.warning(t["pending_title"])
-        st.write(t["pending_text"])
-    elif result.status == "unknown":
-        st.warning(t["unknown_title"])
-        st.write(t["unknown_text"])
-    else:  # found, nothing bad reported
+    elif verdict.level == "yellow":
+        st.warning(t["yellow_title"])
+        st.write(t["yellow_text"])
+    else:
         st.success(t["safe_title"])
         st.write(t["safe_text"])
+
+    if verdict.reasons:
+        st.markdown(f"**{t['why_title']}**")
+        lines = [f"- {t['reasons'][r.code].format(v=r.value)}" for r in verdict.reasons]
+        st.markdown("\n".join(lines))
+    if vt.status in ERROR_TEXT:
+        st.caption(t[ERROR_TEXT[vt.status]])
 
 
 user_input = st.text_area(t["input_label"], height=150)
@@ -71,13 +73,22 @@ if st.button(t["button"], type="primary"):
     if len(all_links) > MAX_LINKS:
         st.caption(t["too_many"].format(n=MAX_LINKS))
 
+    text_signals = analyze_text(user_input)   # the message text stays inside the app
     scans_left = 1   # a live scan costs 3 requests; the free key allows 4 per minute
+    verdicts = []
     for link in links:
         st.code(link.url, language=None)  # shown as text, NOT clickable (safer)
         with st.spinner(t["loading"]):
-            result = check_url_with_scan(link.url, API_KEY, allow_scan=scans_left > 0)
-        if result.fresh_scan:
-            scans_left -= 1
-        show_verdict(link, result)
-        if result.status == "rate_limited":
+            vt = check_url_with_scan(link.url, API_KEY, allow_scan=scans_left > 0)
+            if vt.fresh_scan:
+                scans_left -= 1
+            domain = analyze_domain(link)
+            if domain.is_official or domain.is_ip:
+                age = AgeResult("unknown")           # no need to look it up
+            else:
+                age = domain_age(domain.registered_domain)
+        verdict = score(link, vt, domain, age, text_signals)
+        verdicts.append(verdict)
+        show_verdict(verdict, vt)
+        if vt.status == "rate_limited":
             break  # don't keep hammering the service

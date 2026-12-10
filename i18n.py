@@ -4,12 +4,14 @@ TEXT = {
     "Italiano": {
         "title": "🛡️ Sicuro?",
         "subtitle": "Controlla se un link è una truffa prima di cliccare.",
-                "beta": "🧪 Versione beta: può sbagliare e non sostituisce il buon senso.",
+        "beta": "🧪 Versione beta: può sbagliare e non sostituisce il buon senso.",
         "privacy": (
             "🔒 **Non incollare dati personali** (password, IBAN, codici). "
-            "Solo i link vengono inviati a VirusTotal, un servizio di sicurezza "
-            "pubblico: il testo del messaggio non viene inviato. "
-            "I link controllati possono essere visibili alla comunità di sicurezza."
+            "Il testo del messaggio viene analizzato dall'app e non viene inviato ad altri servizi. "
+            "Solo i link vanno a VirusTotal (un servizio di sicurezza pubblico) e il nome del sito "
+            "viene cercato nei registri pubblici dei domini. Se VirusTotal non conosce un link, "
+            "lo analizza e il link può diventare visibile alla comunità di sicurezza "
+            "(togliamo la parte dopo il punto interrogativo)."
         ),
         "input_label": "Incolla qui il link o il messaggio sospetto:",
         "button": "CONTROLLA",
@@ -22,27 +24,52 @@ TEXT = {
         "pending_text": "Abbiamo avviato un controllo ma non è finito. Riprova tra un minuto. Nel dubbio, non cliccare.",
         "danger_title": "🔴 ATTENZIONE: questo link è pericoloso!",
         "danger_text": "Non cliccare e non inserire mai dati personali o password su questo sito.",
+        "yellow_title": "🟡 Non siamo sicuri: fai attenzione.",
+        "yellow_text": "Non abbiamo prove certe che sia una truffa, ma ci sono segnali di attenzione. Nel dubbio, non cliccare e non inserire dati personali.",
         "short_title": "🟡 Link accorciato: destinazione nascosta.",
         "short_text": "Non possiamo vedere dove porta davvero. Non cliccare se il messaggio non è di una persona che conosci.",
         "unknown_title": "🟡 Link sconosciuto.",
         "unknown_text": "VirusTotal non ha mai visto questo link. Potrebbe essere una truffa nuova. Fai molta attenzione!",
         "safe_title": "🟢 Nessun problema noto.",
         "safe_text": "Questa NON è una garanzia: anche i siti nuovi possono essere truffe. Non inserire mai dati personali se non sei sicuro.",
+        "why_title": "Perché?",
         "err_rate": "Troppe richieste in questo momento. Aspetta un minuto e riprova.",
         "err_auth": "Problema di configurazione del servizio. Riprova più tardi.",
         "err_server": "Il servizio di controllo non risponde. Riprova più tardi.",
         "err_network": "Connessione lenta o assente. Riprova tra poco.",
         "err_nokey": "Chiave API mancante. Vedi README: crea .streamlit/secrets.toml.",
+        "reasons": {
+            "vt_flagged": "Segnalato come pericoloso da {v} dei motori di sicurezza di VirusTotal.",
+            "official_domain": "È il sito ufficiale di {v}.",
+            "official_domain_trick": "Il nome di un sito ufficiale ({v}) è scritto dentro un indirizzo che non è il suo: è un trucco usato dai truffatori.",
+            "userinfo": "L'indirizzo contiene il simbolo @ per sembrare un altro sito: è un trucco usato dai truffatori.",
+            "ip_address": "Il link usa dei numeri (un indirizzo IP) invece del nome di un sito: i siti veri di solito non lo fanno.",
+            "brand_lookalike": "Il nome del sito imita {v}, ma non è il sito ufficiale.",
+            "brand_mismatch": "Il messaggio parla di {v}, ma il link non porta al sito ufficiale.",
+            "punycode": "L'indirizzo usa caratteri speciali che possono imitare un altro sito.",
+            "suspicious_domain": "L'indirizzo del sito ha caratteristiche tipiche delle truffe.",
+            "new_domain": "Il sito è stato creato da pochissimo tempo ({v} giorni).",
+            "recent_domain": "Il sito è abbastanza recente ({v} giorni).",
+            "old_domain": "Il sito esiste da molto tempo ({v} giorni) e non risultano problemi.",
+            "age_unknown": "Non siamo riusciti a sapere da quanto tempo esiste il sito.",
+            "pressure": "Il messaggio mette fretta o paura (urgenze, pagamenti, minacce): è un metodo tipico delle truffe.",
+            "shortener": "Il link è accorciato: non si vede dove porta davvero.",
+            "vt_unknown": "VirusTotal non conosceva questo link.",
+            "vt_pending": "L'analisi di VirusTotal non è ancora finita.",
+            "vt_error": "Non siamo riusciti a controllare il link con VirusTotal.",
+        },
     },
     "English": {
         "title": "🛡️ Sicuro?",
         "subtitle": "Check if a link is a scam before clicking.",
-                "beta": "🧪 Beta version: it can be wrong and does not replace common sense.",
+        "beta": "🧪 Beta version: it can be wrong and does not replace common sense.",
         "privacy": (
             "🔒 **Do not paste personal data** (passwords, IBAN, codes). "
-            "Only links are sent to VirusTotal, a public security service: "
-            "the text of your message is not sent. "
-            "Checked links may be visible to the security community."
+            "The text of your message is analyzed by the app and is not sent to other services. "
+            "Only links go to VirusTotal (a public security service) and the site name is "
+            "looked up in public domain registries. If VirusTotal does not know a link, "
+            "it analyzes it and the link may become visible to the security community "
+            "(we remove everything after the question mark)."
         ),
         "input_label": "Paste the suspicious link or message here:",
         "button": "CHECK",
@@ -55,16 +82,39 @@ TEXT = {
         "pending_text": "We started a check but it has not finished. Try again in a minute. If in doubt, do not click.",
         "danger_title": "🔴 WARNING: this link is dangerous!",
         "danger_text": "Do not click, and never enter personal data or passwords on this site.",
+        "yellow_title": "🟡 We are not sure: be careful.",
+        "yellow_text": "We have no certain proof that this is a scam, but there are warning signs. If in doubt, do not click and do not enter personal data.",
         "short_title": "🟡 Shortened link: destination hidden.",
         "short_text": "We cannot see where it really goes. Do not click unless it comes from someone you know.",
         "unknown_title": "🟡 Unknown link.",
         "unknown_text": "VirusTotal has never seen this link. It could be a new scam. Be very careful!",
         "safe_title": "🟢 No known problems.",
         "safe_text": "This is NOT a guarantee: even new sites can be scams. Never enter personal data if you are not sure.",
+        "why_title": "Why?",
         "err_rate": "Too many requests right now. Wait a minute and try again.",
         "err_auth": "Service configuration problem. Please try again later.",
         "err_server": "The checking service is not responding. Please try again later.",
         "err_network": "Slow or no connection. Please try again shortly.",
         "err_nokey": "API key missing. See README: create .streamlit/secrets.toml.",
+        "reasons": {
+            "vt_flagged": "Flagged as dangerous by {v} of VirusTotal's security engines.",
+            "official_domain": "This is the official website of {v}.",
+            "official_domain_trick": "The name of an official site ({v}) is written inside an address that is not theirs: a trick used by scammers.",
+            "userinfo": "The address contains an @ sign to look like another site: a trick used by scammers.",
+            "ip_address": "The link uses numbers (an IP address) instead of a site name: real sites usually do not do this.",
+            "brand_lookalike": "The site name imitates {v}, but it is not the official site.",
+            "brand_mismatch": "The message talks about {v}, but the link does not go to the official site.",
+            "punycode": "The address uses special characters that can imitate another site.",
+            "suspicious_domain": "The site address has features that are typical of scams.",
+            "new_domain": "The site was created very recently ({v} days ago).",
+            "recent_domain": "The site is fairly recent ({v} days old).",
+            "old_domain": "The site has existed for a long time ({v} days) and no problems were found.",
+            "age_unknown": "We could not find out how long the site has existed.",
+            "pressure": "The message creates urgency or fear (deadlines, payments, threats): a typical scam method.",
+            "shortener": "The link is shortened: you cannot see where it really goes.",
+            "vt_unknown": "VirusTotal did not know this link.",
+            "vt_pending": "The VirusTotal analysis has not finished yet.",
+            "vt_error": "We could not check the link with VirusTotal.",
+        },
     },
 }
