@@ -177,3 +177,10 @@ def test_reasons_always_use_known_codes():
     ]:
         for r in run(msg, vt, age).reasons:
             assert r.code in REASON_CODES
+
+
+def test_http_has_its_own_reason_and_is_not_called_scam_like():
+    v = run("http://www.example.com")
+    assert "no_https" in codes(v) and "suspicious_domain" not in codes(v)
+    v2 = run("https://qv7m3ld8zr.top/pay", age=UNKNOWN)
+    assert "suspicious_domain" in codes(v2) and "no_https" not in codes(v2)

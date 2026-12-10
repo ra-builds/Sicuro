@@ -5,10 +5,27 @@ from logic.domain_analysis import analyze_domain
 from logic.extractor import MAX_LINKS, extract_links
 from logic.rdap import AgeResult, domain_age
 from logic.scoring import score, worst
+from logic.share import whatsapp_link
 from logic.text_analysis import analyze_text
 from logic.virustotal import check_url_with_scan
 
+APP_URL = "https://sicuro-check.streamlit.app"
+
 st.set_page_config(page_title="Sicuro?", page_icon="🛡️")
+
+# --- Bigger text and buttons: easier to read on a phone, also for older people ---
+st.markdown(
+    """
+    <style>
+    .stApp p, .stApp li, .stApp label { font-size: 1.12rem; line-height: 1.55; }
+    .stApp textarea { font-size: 1.15rem !important; }
+    .stApp .stButton button, .stApp .stLinkButton a {
+        font-size: 1.25rem; padding: 0.75rem 1.2rem; width: 100%;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 # --- Language selector (top right) ---
 _, col2 = st.columns([3, 1])
@@ -56,6 +73,18 @@ def show_verdict(verdict, vt):
         st.caption(t[ERROR_TEXT[vt.status]])
 
 
+def show_todo(level):
+    """'What to do now' box. Open for red, closed for yellow."""
+    st.subheader(t["todo_title"])
+    st.write(t["todo_never"])
+    with st.expander(t["todo_clicked_title"], expanded=(level == "red")):
+        st.markdown(t["todo_clicked"])
+    with st.expander(t["todo_paid_title"], expanded=(level == "red")):
+        st.markdown(t["todo_paid"])
+    with st.expander(t["todo_report_title"]):
+        st.markdown(t["todo_report"])
+
+
 user_input = st.text_area(t["input_label"], height=150)
 
 if st.button(t["button"], type="primary"):
@@ -92,3 +121,10 @@ if st.button(t["button"], type="primary"):
         show_verdict(verdict, vt)
         if vt.status == "rate_limited":
             break  # don't keep hammering the service
+
+    overall = worst(verdicts)
+    if overall.level != "green":
+        show_todo(overall.level)
+    # WhatsApp share: only a short text about the app, never the suspicious message or link
+    share_text = t["share_" + overall.level].format(url=APP_URL)
+    st.link_button(t["share_button"], whatsapp_link(share_text), use_container_width=True)

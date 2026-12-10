@@ -28,3 +28,14 @@ def test_every_key_used_by_app_py_exists():
     for lang_name, lang in TEXT.items():
         for k in keys:
             assert k in lang, f"{lang_name}: missing key {k!r}"
+
+
+def test_share_and_todo_texts_exist_and_format():
+    for lang in TEXT.values():
+        for level in ("red", "yellow", "green"):
+            assert "{url}" in lang["share_" + level]
+            lang["share_" + level].format(url="https://example.com")
+        for k in ("todo_title", "todo_never", "todo_clicked_title", "todo_clicked",
+                  "todo_paid_title", "todo_paid", "todo_report_title", "todo_report", "share_button"):
+            assert lang[k].strip()
+        assert "112" in lang["todo_report"] and "commissariatodips.it" in lang["todo_report"]

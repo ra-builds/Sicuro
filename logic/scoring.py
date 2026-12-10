@@ -24,7 +24,7 @@ VT_RED_DETECTIONS = 2       # this many engines flagging = RED on its own
 
 REASON_CODES = (
     "vt_flagged", "official_domain", "official_domain_trick", "userinfo", "ip_address",
-    "brand_lookalike", "brand_mismatch", "punycode", "suspicious_domain", "new_domain",
+    "brand_lookalike", "brand_mismatch", "punycode", "suspicious_domain", "no_https", "new_domain",
     "recent_domain", "old_domain", "age_unknown", "pressure", "shortener",
     "vt_unknown", "vt_pending", "vt_error",
 )
@@ -67,8 +67,10 @@ def _reasons(vt, domain, age, text, det, brand_mismatch, new, recent, age_ok, pr
         out.append(Reason("brand_mismatch", ", ".join(text.brands)))
     if domain.has("punycode"):
         out.append(Reason("punycode"))
-    if domain.weak_count >= 1:
+    if domain.has("suspicious_tld") or domain.has("many_hyphens") or domain.has("deep_subdomains"):
         out.append(Reason("suspicious_domain"))
+    if domain.has("no_https"):
+        out.append(Reason("no_https"))
     if new:
         out.append(Reason("new_domain", str(age.days)))
     elif recent:
