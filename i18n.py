@@ -13,6 +13,8 @@ TEXT = {
             "lo analizza e il link può diventare visibile alla comunità di sicurezza "
             "(togliamo la parte dopo il punto interrogativo)."
         ),
+        "privacy_short": "🔒 **Non incollare dati personali** (password, IBAN, codici). Il testo del messaggio non viene inviato ad altri servizi.",
+        "privacy_more_title": "Come usiamo i tuoi dati",
         "input_label": "Incolla qui il link o il messaggio sospetto:",
         "button": "CONTROLLA",
         "empty_warning": "Per favore, incolla un link o un messaggio.",
@@ -84,6 +86,8 @@ TEXT = {
             "it analyzes it and the link may become visible to the security community "
             "(we remove everything after the question mark)."
         ),
+        "privacy_short": "🔒 **Do not paste personal data** (passwords, IBAN, codes). The text of your message is not sent to other services.",
+        "privacy_more_title": "How we use your data",
         "input_label": "Paste the suspicious link or message here:",
         "button": "CHECK",
         "empty_warning": "Please paste a link or a message.",

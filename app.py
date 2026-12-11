@@ -7,6 +7,7 @@ from logic.rdap import AgeResult, domain_age
 from logic.scoring import score, worst
 from logic.share import whatsapp_link
 from logic.text_analysis import analyze_text
+from logic.ui_helpers import stretch
 from logic.virustotal import check_url_with_scan
 
 APP_URL = "https://sicuro-check.streamlit.app"
@@ -37,7 +38,9 @@ t = TEXT[lang]
 st.title(t["title"])
 st.subheader(t["subtitle"])
 st.caption(t["beta"])
-st.info(t["privacy"])
+st.info(t["privacy_short"])
+with st.expander(t["privacy_more_title"]):
+    st.write(t["privacy"])
 
 # --- API key: ONLY from Streamlit secrets, never written in the code ---
 try:
@@ -87,7 +90,7 @@ def show_todo(level):
 
 user_input = st.text_area(t["input_label"], height=150)
 
-if st.button(t["button"], type="primary"):
+if stretch(st.button, t["button"], type="primary"):
     if not user_input.strip():
         st.warning(t["empty_warning"])
         st.stop()
@@ -127,4 +130,4 @@ if st.button(t["button"], type="primary"):
         show_todo(overall.level)
     # WhatsApp share: only a short text about the app, never the suspicious message or link
     share_text = t["share_" + overall.level].format(url=APP_URL)
-    st.link_button(t["share_button"], whatsapp_link(share_text), use_container_width=True)
+    stretch(st.link_button, t["share_button"], whatsapp_link(share_text))
