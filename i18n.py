@@ -11,7 +11,8 @@ TEXT = {
             "Solo i link vanno a VirusTotal (un servizio di sicurezza pubblico) e il nome del sito "
             "viene cercato nei registri pubblici dei domini. Se VirusTotal non conosce un link, "
             "lo analizza e il link può diventare visibile alla comunità di sicurezza "
-            "(togliamo la parte dopo il punto interrogativo)."
+            "(togliamo la parte dopo il punto interrogativo). "
+            "Se scegli di inviare una segnalazione, il messaggio che ci mandi serve solo a migliorare Sicuro? e viene reso anonimo."
         ),
         "privacy_short": "🔒 **Non incollare dati personali** (password, IBAN, codici). Il testo del messaggio non viene inviato ad altri servizi.",
         "privacy_more_title": "Come usiamo i tuoi dati",
@@ -35,6 +36,12 @@ TEXT = {
         "safe_title": "🟢 Nessun problema noto.",
         "safe_text": "Questa NON è una garanzia: anche i siti nuovi possono essere truffe. Non inserire mai dati personali se non sei sicuro.",
         "why_title": "Perché?",
+        "err_daily": "Abbiamo raggiunto il limite giornaliero di controlli gratuiti con VirusTotal. Il controllo del sito e del messaggio funziona ancora, ma il risultato è meno completo. Riprova domani.",
+        "err_cooldown": "Un momento: aspetta ancora {s} secondi prima del prossimo controllo.",
+        "err_hourly": "Hai fatto molti controlli in poco tempo. Riprova tra {m} minuti.",
+        "err_too_long": "Il testo è molto lungo: ho controllato solo i primi {n} caratteri.",
+        "feedback_button": "🛠️ Il risultato è sbagliato? Dicci cosa è successo",
+        "feedback_hint": "Prima di inviare, cancella nomi, numeri di telefono, IBAN e password dal messaggio.",
         "todo_title": "Cosa fare adesso",
         "todo_never": "Non chiamare i numeri scritti nel messaggio e non rispondere. Usa solo i numeri stampati sulla tua carta o dentro l'app ufficiale della tua banca.",
         "todo_clicked_title": "Se hai solo cliccato sul link",
@@ -84,7 +91,8 @@ TEXT = {
             "Only links go to VirusTotal (a public security service) and the site name is "
             "looked up in public domain registries. If VirusTotal does not know a link, "
             "it analyzes it and the link may become visible to the security community "
-            "(we remove everything after the question mark)."
+            "(we remove everything after the question mark). "
+            "If you choose to send a report, the message you send is used only to improve Sicuro? and is made anonymous."
         ),
         "privacy_short": "🔒 **Do not paste personal data** (passwords, IBAN, codes). The text of your message is not sent to other services.",
         "privacy_more_title": "How we use your data",
@@ -108,6 +116,12 @@ TEXT = {
         "safe_title": "🟢 No known problems.",
         "safe_text": "This is NOT a guarantee: even new sites can be scams. Never enter personal data if you are not sure.",
         "why_title": "Why?",
+        "err_daily": "We have reached today's limit of free VirusTotal checks. The site and message checks still work, but the result is less complete. Please try again tomorrow.",
+        "err_cooldown": "One moment: please wait {s} more seconds before the next check.",
+        "err_hourly": "You have made many checks in a short time. Please try again in {m} minutes.",
+        "err_too_long": "The text is very long: only the first {n} characters were checked.",
+        "feedback_button": "🛠️ Is the result wrong? Tell us what happened",
+        "feedback_hint": "Before sending, remove names, phone numbers, IBANs and passwords from the message.",
         "todo_title": "What to do now",
         "todo_never": "Do not call the numbers written in the message and do not reply. Only use the numbers printed on your card or inside your bank's official app.",
         "todo_clicked_title": "If you only clicked the link",

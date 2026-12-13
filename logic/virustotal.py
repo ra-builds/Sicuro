@@ -16,6 +16,8 @@ from urllib.parse import urlsplit, urlunsplit
 import requests
 import streamlit as st
 
+from logic.budget import BUDGET
+
 VT_URL = "https://www.virustotal.com/api/v3/urls/"
 VT_SUBMIT_URL = "https://www.virustotal.com/api/v3/urls"
 VT_ANALYSIS_URL = "https://www.virustotal.com/api/v3/analyses/"
@@ -67,6 +69,7 @@ def _status_from_http(code: int) -> str:
 # 1) Look up a link VirusTotal may already know
 # ---------------------------------------------------------------------------
 def _fetch(url: str, api_key: str) -> VTResult:
+    BUDGET.record()   # counts against the daily budget
     try:
         r = requests.get(VT_URL + _url_id(url), headers=_headers(api_key),
                          timeout=TIMEOUT_SECONDS)
@@ -93,6 +96,8 @@ def _fetch(url: str, api_key: str) -> VTResult:
 # `_api_key` starts with "_" so Streamlit does not use it as part of the cache key.
 @st.cache_data(ttl=CACHE_TTL_SECONDS, show_spinner=False)
 def _cached_found(url: str, _api_key: str) -> VTResult:
+    if not BUDGET.can_lookup():
+        raise _DoNotCache(VTResult("daily_limit"))   # nothing is sent to VirusTotal
     result = _fetch(url, _api_key)
     if result.status != "found":
         raise _DoNotCache(result)  # exceptions are not cached
@@ -126,6 +131,7 @@ def _strip_private_parts(url: str) -> str:
 
 def _submit(url: str, api_key: str):
     """Returns (status, analysis_id). status is "ok" or an error status."""
+    BUDGET.record()
     try:
         r = requests.post(VT_SUBMIT_URL, headers=_headers(api_key),
                           data={"url": url}, timeout=TIMEOUT_SECONDS)
@@ -141,6 +147,7 @@ def _submit(url: str, api_key: str):
 
 def _poll(analysis_id: str, api_key: str) -> VTResult:
     """Ask for the scan result. status "pending" means: not finished yet."""
+    BUDGET.record()
     try:
         r = requests.get(VT_ANALYSIS_URL + analysis_id, headers=_headers(api_key),
                          timeout=TIMEOUT_SECONDS)
@@ -180,6 +187,8 @@ def _scan(url: str, api_key: str, sleep=time.sleep) -> VTResult:
 
 @st.cache_data(ttl=CACHE_TTL_SECONDS, show_spinner=False)
 def _cached_scan(url: str, _api_key: str) -> VTResult:
+    if not BUDGET.can_scan():
+        raise _DoNotCache(VTResult("unknown"))
     result = _scan(url, _api_key)
     if result.status != "found":
         raise _DoNotCache(result)      # pending / errors are NOT cached
@@ -198,6 +207,6 @@ def scan_url(url: str, api_key: str) -> VTResult:
 def check_url_with_scan(url: str, api_key: str, allow_scan: bool = True) -> VTResult:
     """Look up the link; if VirusTotal has never seen it, scan it (when allowed)."""
     result = check_url(url, api_key)
-    if result.status == "unknown" and allow_scan:
+    if result.status == "unknown" and allow_scan and BUDGET.can_scan():
         return scan_url(url, api_key)
     return result

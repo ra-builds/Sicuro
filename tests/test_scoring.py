@@ -184,3 +184,30 @@ def test_http_has_its_own_reason_and_is_not_called_scam_like():
     assert "no_https" in codes(v) and "suspicious_domain" not in codes(v)
     v2 = run("https://qv7m3ld8zr.top/pay", age=UNKNOWN)
     assert "suspicious_domain" in codes(v2) and "no_https" not in codes(v2)
+
+
+# ---------------- reasons: merged, ordered, capped ----------------
+def test_trick_and_lookalike_are_not_both_shown():
+    v = run("http://poste.it.hacker.com/x")
+    assert "official_domain_trick" in codes(v) and "brand_lookalike" not in codes(v)
+
+
+def test_most_important_reasons_come_first():
+    v = run("Poste Italiane: paga subito il pacco bloccato http://poste.it.verifica.xyz/login",
+            vt=VT(malicious=1), age=UNKNOWN)
+    assert codes(v)[0] == "vt_flagged"
+    assert codes(v)[1] == "official_domain_trick"
+
+
+def test_top_reasons_shows_at_most_four():
+    from logic.scoring import MAX_REASONS_SHOWN, top_reasons
+    v = run("Poste Italiane: paga subito il pacco bloccato http://poste.it.verifica.xyz/login",
+            vt=VT(malicious=1), age=UNKNOWN)
+    assert len(v.reasons) > MAX_REASONS_SHOWN
+    assert len(top_reasons(v)) == MAX_REASONS_SHOWN == 4
+    assert list(top_reasons(v)) == list(v.reasons[:4])
+
+
+def test_daily_limit_is_never_green_and_says_why():
+    v = run("https://www.example.com", vt=VT(status="daily_limit"))
+    assert v.level == "yellow" and "vt_error" in codes(v)

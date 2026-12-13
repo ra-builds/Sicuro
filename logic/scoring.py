@@ -22,6 +22,8 @@ OLD_DOMAIN_DAYS = 90        # at least this old  = "old"   (needed for green)
 VT_RED_DETECTIONS = 2       # this many engines flagging = RED on its own
                             # (set to 1 if you want ANY single detection to be red)
 
+MAX_REASONS_SHOWN = 4      # the screen shows only the most important reasons
+
 REASON_CODES = (
     "vt_flagged", "official_domain", "official_domain_trick", "userinfo", "ip_address",
     "brand_lookalike", "brand_mismatch", "punycode", "suspicious_domain", "no_https", "new_domain",
@@ -52,42 +54,52 @@ def worst(verdicts):
 
 
 def _reasons(vt, domain, age, text, det, brand_mismatch, new, recent, age_ok, pressure):
+    """All reasons, MOST IMPORTANT FIRST. The screen shows only the first few
+    (see top_reasons)."""
     out = []
     if det >= 1:
         out.append(Reason("vt_flagged", str(det)))
-    if domain.has("official_domain_trick"):
+    # If an official name is hidden inside the address, that already says it all,
+    # so we do not repeat it with a second "imitates the brand" reason.
+    trick = domain.has("official_domain_trick")
+    if trick:
         out.append(Reason("official_domain_trick", ", ".join(domain.fake_official_domains)))
     if domain.has("userinfo"):
         out.append(Reason("userinfo"))
     if domain.has("ip_address"):
         out.append(Reason("ip_address"))
-    if domain.has("brand_lookalike"):
+    if domain.has("brand_lookalike") and not trick:
         out.append(Reason("brand_lookalike", ", ".join(domain.brand_lookalike)))
     if brand_mismatch and pressure >= 2 and not domain.is_official:
         out.append(Reason("brand_mismatch", ", ".join(text.brands)))
+    if new:
+        out.append(Reason("new_domain", str(age.days)))
+    elif recent:
+        out.append(Reason("recent_domain", str(age.days)))
+    if pressure >= 2:
+        out.append(Reason("pressure"))
+    if domain.is_shortener:
+        out.append(Reason("shortener"))
     if domain.has("punycode"):
         out.append(Reason("punycode"))
     if domain.has("suspicious_tld") or domain.has("many_hyphens") or domain.has("deep_subdomains"):
         out.append(Reason("suspicious_domain"))
     if domain.has("no_https"):
         out.append(Reason("no_https"))
-    if new:
-        out.append(Reason("new_domain", str(age.days)))
-    elif recent:
-        out.append(Reason("recent_domain", str(age.days)))
-    elif not age_ok and not domain.is_official and not domain.is_ip:
+    if not age_ok and not domain.is_official and not domain.is_ip:
         out.append(Reason("age_unknown"))
-    if pressure >= 2:
-        out.append(Reason("pressure"))
-    if domain.is_shortener:
-        out.append(Reason("shortener"))
     if vt.status == "unknown":
         out.append(Reason("vt_unknown"))
     elif vt.status == "pending":
         out.append(Reason("vt_pending"))
-    elif vt.status in ("rate_limited", "auth_error", "server_error", "network_error"):
+    elif vt.status in ("rate_limited", "auth_error", "server_error", "network_error", "daily_limit"):
         out.append(Reason("vt_error"))
     return out
+
+
+def top_reasons(verdict, n=MAX_REASONS_SHOWN):
+    """The few most important reasons to show on screen."""
+    return tuple(verdict.reasons[:n])
 
 
 def score(link, vt, domain, age, text) -> Verdict:

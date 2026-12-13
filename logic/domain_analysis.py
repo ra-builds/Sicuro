@@ -30,7 +30,7 @@ OFFICIAL_DOMAINS = {
     "Banco BPM": {"bancobpm.it"},
     "BRT": {"brt.it"},
     "GLS": {"gls-italy.com"},
-    "DHL": {"dhl.com", "dhl.it"},
+    "DHL": {"dhl.com"},
     "SDA": {"sda.it"},
     "Telepass": {"telepass.com"},
     "ENEL": {"enel.it", "enel.com"},

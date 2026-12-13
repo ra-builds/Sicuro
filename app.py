@@ -1,16 +1,18 @@
+import time
+
 import streamlit as st
 
+from app_settings import APP_URL, FEEDBACK_URL
 from i18n import TEXT
 from logic.domain_analysis import analyze_domain
 from logic.extractor import MAX_LINKS, extract_links
+from logic.guard import MAX_INPUT_CHARS, check_rate
 from logic.rdap import AgeResult, domain_age
-from logic.scoring import score, worst
+from logic.scoring import score, top_reasons, worst
 from logic.share import whatsapp_link
 from logic.text_analysis import analyze_text
 from logic.ui_helpers import stretch
 from logic.virustotal import check_url_with_scan
-
-APP_URL = "https://sicuro-check.streamlit.app"
 
 st.set_page_config(page_title="Sicuro?", page_icon="🛡️")
 
@@ -54,6 +56,7 @@ ERROR_TEXT = {
     "auth_error": "err_auth",
     "server_error": "err_server",
     "network_error": "err_network",
+    "daily_limit": "err_daily",
 }
 
 
@@ -70,7 +73,7 @@ def show_verdict(verdict, vt):
 
     if verdict.reasons:
         st.markdown(f"**{t['why_title']}**")
-        lines = [f"- {t['reasons'][r.code].format(v=r.value)}" for r in verdict.reasons]
+        lines = [f"- {t['reasons'][r.code].format(v=r.value)}" for r in top_reasons(verdict)]
         st.markdown("\n".join(lines))
     if vt.status in ERROR_TEXT:
         st.caption(t[ERROR_TEXT[vt.status]])
@@ -93,6 +96,18 @@ user_input = st.text_area(t["input_label"], height=150)
 if stretch(st.button, t["button"], type="primary"):
     if not user_input.strip():
         st.warning(t["empty_warning"])
+        st.stop()
+
+    if len(user_input) > MAX_INPUT_CHARS:
+        st.warning(t["err_too_long"].format(n=MAX_INPUT_CHARS))
+        user_input = user_input[:MAX_INPUT_CHARS]
+
+    allowed, wait, why = check_rate(st.session_state, time.time())
+    if not allowed:
+        if why == "hourly":
+            st.warning(t["err_hourly"].format(m=max(1, round(wait / 60))))
+        else:
+            st.warning(t["err_cooldown"].format(s=wait))
         st.stop()
 
     all_links = extract_links(user_input)
@@ -131,3 +146,6 @@ if stretch(st.button, t["button"], type="primary"):
     # WhatsApp share: only a short text about the app, never the suspicious message or link
     share_text = t["share_" + overall.level].format(url=APP_URL)
     stretch(st.link_button, t["share_button"], whatsapp_link(share_text))
+    if FEEDBACK_URL:
+        st.caption(t["feedback_hint"])
+        stretch(st.link_button, t["feedback_button"], FEEDBACK_URL)
