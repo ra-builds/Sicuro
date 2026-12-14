@@ -147,5 +147,6 @@ if stretch(st.button, t["button"], type="primary"):
     share_text = t["share_" + overall.level].format(url=APP_URL)
     stretch(st.link_button, t["share_button"], whatsapp_link(share_text))
     if FEEDBACK_URL:
-        st.caption(t["feedback_hint"])
+        st.divider()
         stretch(st.link_button, t["feedback_button"], FEEDBACK_URL)
+        st.caption(t["feedback_hint"])
