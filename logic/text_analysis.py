@@ -36,7 +36,7 @@ PRESSURE_PATTERNS = {
     ],
     # "something bad is happening / will happen"
     "threat": [
-        r"\bbloccat[oaie]\b", r"\bsospes[oaie]\b", r"\bsanzion\w*", r"\bmulta\b",
+        r"\bbloccat[oaie]\b", r"\bsospes[oaie]\b", r"\bsanzion\w*", r"\bmult[ae]\b",
         r"\blimitat[oaie]\b", r"\bscadut[oaie]\b", r"\bsospett\w*", r"\bgiacenza\b",
         r"\bfermo\b", r"\bdogana\b", r"\bimpossibile\s+consegnare\b",
         r"\bnon\s+può\s+essere\s+consegnat[oaie]\b",
@@ -44,7 +44,7 @@ PRESSURE_PATTERNS = {
     ],
     # "click / log in / confirm / give data"
     "action": [
-        r"\bverific\w*", r"\bconferm\w*", r"\baggiorn\w*\s+(?:i\s+tuoi\s+)?dati",
+        r"\bverific\w*", r"\bconferm\w*", r"\baggiorn\w*\s+(?:i\s+)?(?:tuoi\s+)?dati", r"\bcompila\w*",
         r"\bsblocc\w*", r"\bripristin\w*", r"\baccedi\b", r"\bclicca\b",
         r"\britira\b", r"\bannulla\b", r"\briprogramma\b", r"\brinnova\b",
         r"\binserisci\w*", r"\bcodice\b", r"\bpassword\b", r"\blogin\b",
@@ -54,11 +54,13 @@ PRESSURE_PATTERNS = {
     # "you won something"
     "prize": [
         r"\bhai\s+vinto\b", r"\bvincita\b", r"\bpremio\b", r"\byou\s+won\b",
+        r"\bhai\s+diritto\b",
     ],
     # "Hi mum, I changed number" scam
     "family": [
-        r"\bciao\s+(?:mamma|papà|papa)\b", r"\bho\s+cambiato\s+numero\b",
-        r"\bnuovo\s+numero\b", r"\bnew\s+number\b",
+        r"\bho\s+cambiato\s+numero\b", r"\bnuovo\s+numero\b", r"\bnumero\s+nuovo\b",
+        r"\btelefono\s+(?:è\s+)?rotto\b", r"\bho\s+(?:rotto|perso)\s+il\s+telefono\b",
+        r"\bnew\s+number\b",
     ],
 }
 

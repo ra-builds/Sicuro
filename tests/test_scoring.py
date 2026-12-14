@@ -211,3 +211,19 @@ def test_top_reasons_shows_at_most_four():
 def test_daily_limit_is_never_green_and_says_why():
     v = run("https://www.example.com", vt=VT(status="daily_limit"))
     assert v.level == "yellow" and "vt_error" in codes(v)
+
+
+# ---------------- batch 2 lessons ----------------
+def test_family_trick_with_hidden_link_is_red():
+    v = run("Ciao mamma, ho cambiato numero. Il mio telefono è rotto. Scrivimi qui: bit.ly/nuovo-numero-mamma", age=UNKNOWN)
+    assert v.level == "red" and v.rule == "R9_family_trick" and "family_trick" in codes(v)
+
+
+def test_family_trick_is_not_triggered_by_a_clean_old_site():
+    v = run("Ciao, ho cambiato numero. Guarda questo video https://www.youtube.com/watch?v=abc")
+    assert v.level != "red"
+
+
+def test_refund_scam_from_a_foreign_domain_is_red():
+    v = run("Agenzia delle Entrate: Hai diritto a un rimborso fiscale di 420€. Compila il modulo: https://rimborso-fiscale-ade.com", age=UNKNOWN)
+    assert v.level == "red" and v.rule == "R7_brand_mismatch"

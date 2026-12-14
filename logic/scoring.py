@@ -26,7 +26,7 @@ MAX_REASONS_SHOWN = 4      # the screen shows only the most important reasons
 
 REASON_CODES = (
     "vt_flagged", "official_domain", "official_domain_trick", "userinfo", "ip_address",
-    "brand_lookalike", "brand_mismatch", "punycode", "suspicious_domain", "no_https", "new_domain",
+    "brand_lookalike", "brand_mismatch", "family_trick", "punycode", "suspicious_domain", "no_https", "new_domain",
     "recent_domain", "old_domain", "age_unknown", "pressure", "shortener",
     "vt_unknown", "vt_pending", "vt_error",
 )
@@ -72,6 +72,8 @@ def _reasons(vt, domain, age, text, det, brand_mismatch, new, recent, age_ok, pr
         out.append(Reason("brand_lookalike", ", ".join(domain.brand_lookalike)))
     if brand_mismatch and pressure >= 2 and not domain.is_official:
         out.append(Reason("brand_mismatch", ", ".join(text.brands)))
+    if text is not None and text.has("family"):
+        out.append(Reason("family_trick"))
     if new:
         out.append(Reason("new_domain", str(age.days)))
     elif recent:
@@ -119,6 +121,8 @@ def score(link, vt, domain, age, text) -> Verdict:
     lookalike = domain.has("brand_lookalike")
     punycode = domain.has("punycode")
     shortener = domain.is_shortener
+    family = bool(text and text.has("family"))
+    clean_known = bool(old and vt_found and det == 0 and not domain.flags)
 
     reasons = _reasons(vt, domain, age, text, det, brand_mismatch, new, recent, age_ok, pressure)
 
@@ -160,6 +164,10 @@ def score(link, vt, domain, age, text) -> Verdict:
         domain.has(f) for f in ("suspicious_tld", "many_hyphens", "deep_subdomains"))
     if odd_domain and pressure >= 2:
         return verdict("red", "R8_domain_and_pressure")
+
+    # R9: "Hi mum, I changed number" plus a link, unless the link is a clean, old site
+    if family and not clean_known:
+        return verdict("red", "R9_family_trick")
 
     # ---- YELLOW ------------------------------------------------------------
     if shortener:

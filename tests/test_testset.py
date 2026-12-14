@@ -9,10 +9,10 @@ from testset import CASES
 
 
 def test_testset_shape():
-    assert len(CASES) == 60
-    assert sum(1 for c in CASES if c[1] == "scam") == 30
-    assert sum(1 for c in CASES if c[1] == "safe") == 30
-    assert sum(1 for c in CASES if c[0] == "dev") == 40
+    assert len(CASES) == 75
+    assert sum(1 for c in CASES if c[1] == "scam") == 38
+    assert sum(1 for c in CASES if c[1] == "safe") == 37
+    assert sum(1 for c in CASES if c[0] == "dev") == 55
     assert sum(1 for c in CASES if c[0] == "hidden") == 20
 
 

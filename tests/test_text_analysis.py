@@ -54,3 +54,21 @@ def test_normal_message_has_no_signals():
 def test_empty_and_none():
     assert analyze_text("").pressure_count == 0
     assert analyze_text(None).pressure_count == 0
+
+def test_refund_lure_and_form_are_detected():
+    s = analyze_text("Agenzia delle Entrate: Hai diritto a un rimborso fiscale di 420€. Compila il modulo per ricevere il bonifico: https://x-ade.com")
+    assert s.has("prize") and s.has("action") and s.has("payment")
+
+
+def test_update_the_data_variants():
+    assert analyze_text("Aggiorna i dati di consegna qui").has("action")
+    assert analyze_text("Aggiorna i tuoi dati").has("action")
+
+
+def test_fines_plural():
+    assert analyze_text("Rinnova ora per evitare multe").has("threat")
+
+
+def test_greeting_alone_is_not_the_family_trick():
+    assert not analyze_text("Ciao mamma, guarda questo video").has("family")
+    assert analyze_text("Ciao mamma, ho cambiato numero").has("family")
