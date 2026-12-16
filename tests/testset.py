@@ -132,6 +132,19 @@ CASES = [
     ("dev", "safe", "Buongiorno, ecco il preventivo per la ristrutturazione del bagno che ci avevi chiesto. Puoi scaricarlo qui: https://www.aziendaedileverdi.it/preventivo-2024.pdf",
      ["https://www.aziendaedileverdi.it/preventivo-2024.pdf"]),
 
+    # ---------------- batch 3 (dev): REAL fake-SMS published by INPS as warnings ----------------
+    # Source: inps.it > Vademecum antitruffe > "Truffe tramite SMS: lo smishing". The domains below are the
+    # scam domains shown by INPS; the tests NEVER contact them.
+    ("dev", "scam", "INPSinforma: Il tuo profilo INPS va aggiornato perché scaduto, rinnova i dati per evitare la sospensione da INPS,per continuare https://eu-adesione.com/ID",
+     ["https://eu-adesione.com/ID"]),
+    ("dev", "scam", "INPSinforma: Il tuo profilo INPS va aggiornato perché scaduto, rinnova i dati per evitare la sospensione da INPS,per continuare https://procedura-lt.info/eu",
+     ["https://procedura-lt.info/eu"]),
+    ("dev", "scam", "INPSinforma: Il tuo profilo INPS va aggiornato perché scaduto, rinnova i dati per evitare la sospensione da INPS,per continuare https://accettazione-doc.info/ID",
+     ["https://accettazione-doc.info/ID"]),
+    # PARAPHRASE (not copied) of the fake INPS e-mail shown on the INPS phishing page; invented domain
+    ("dev", "scam", "Gentile cliente, il nostro sistema automatico INPS ha verificato che lei ha diritto a recuperare 715,00 EURO sulle tasse pagate nel 2022. Il pagamento non è andato a buon fine: la invitiamo ad aggiornare le sue coordinate bancarie qui: https://pagina-dedicata-rimborsi.info/inps",
+     ["https://pagina-dedicata-rimborsi.info/inps"]),
+
     # ---------------- SAFE (hidden, 10) ----------------
     ("hidden", "safe", "https://www.bancaditalia.it/", ["https://www.bancaditalia.it/"]),
     ("hidden", "safe", "Vai su www.trenitalia.com per i biglietti.", ["https://www.trenitalia.com"]),

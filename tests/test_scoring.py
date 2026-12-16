@@ -227,3 +227,12 @@ def test_family_trick_is_not_triggered_by_a_clean_old_site():
 def test_refund_scam_from_a_foreign_domain_is_red():
     v = run("Agenzia delle Entrate: Hai diritto a un rimborso fiscale di 420€. Compila il modulo: https://rimborso-fiscale-ade.com", age=UNKNOWN)
     assert v.level == "red" and v.rule == "R7_brand_mismatch"
+
+
+# ---------------- REAL INPS-published fake SMS (the domain does NOT contain the brand) ----------------
+def test_real_inps_fake_sms_is_red_even_without_outside_data():
+    msg = ("INPSinforma: Il tuo profilo INPS va aggiornato perché scaduto, rinnova i dati per "
+           "evitare la sospensione da INPS,per continuare https://eu-adesione.com/ID")
+    v = run(msg, age=UNKNOWN)
+    assert v.level == "red" and v.rule == "R7_brand_mismatch" and "brand_mismatch" in codes(v)
+    assert run(msg, age=NEW).level == "red"

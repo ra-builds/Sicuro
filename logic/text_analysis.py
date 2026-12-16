@@ -37,14 +37,14 @@ PRESSURE_PATTERNS = {
     # "something bad is happening / will happen"
     "threat": [
         r"\bbloccat[oaie]\b", r"\bsospes[oaie]\b", r"\bsanzion\w*", r"\bmult[ae]\b",
-        r"\blimitat[oaie]\b", r"\bscadut[oaie]\b", r"\bsospett\w*", r"\bgiacenza\b",
+        r"\blimitat[oaie]\b", r"\bscadut[oaie]\b", r"\bsospett\w*", r"\bsospension\w*", r"\bgiacenza\b",
         r"\bfermo\b", r"\bdogana\b", r"\bimpossibile\s+consegnare\b",
         r"\bnon\s+può\s+essere\s+consegnat[oaie]\b",
         r"\bblocked\b", r"\bsuspended\b", r"\blimited\b", r"\bfailed\b", r"\bon\s+hold\b",
     ],
     # "click / log in / confirm / give data"
     "action": [
-        r"\bverific\w*", r"\bconferm\w*", r"\baggiorn\w*\s+(?:i\s+)?(?:tuoi\s+)?dati", r"\bcompila\w*",
+        r"\bverific\w*", r"\bconferm\w*", r"\baggiorn\w*\s+(?:i\s+)?(?:tuoi\s+)?dati", r"\bcompila\w*", r"\bcoordinate\s+bancarie\b",
         r"\bsblocc\w*", r"\bripristin\w*", r"\baccedi\b", r"\bclicca\b",
         r"\britira\b", r"\bannulla\b", r"\briprogramma\b", r"\brinnova\b",
         r"\binserisci\w*", r"\bcodice\b", r"\bpassword\b", r"\blogin\b",
@@ -54,7 +54,7 @@ PRESSURE_PATTERNS = {
     # "you won something"
     "prize": [
         r"\bhai\s+vinto\b", r"\bvincita\b", r"\bpremio\b", r"\byou\s+won\b",
-        r"\bhai\s+diritto\b",
+        r"\b(?:hai|ha)\s+diritto\b",
     ],
     # "Hi mum, I changed number" scam
     "family": [
@@ -70,7 +70,7 @@ PRESSURE_PATTERNS = {
 # ---------------------------------------------------------------------------
 BRAND_PATTERNS = {
     "Poste Italiane": r"\bposte(?:\s+italiane)?\b|\bpostepay\b",
-    "INPS": r"\binps\b",
+    "INPS": r"\binps(?:informa)?\b",
     "Agenzia delle Entrate": r"\bagenzia\s+(?:delle\s+)?entrate\b",
     "Intesa Sanpaolo": r"\bintesa(?:\s+sanpaolo)?\b",
     "UniCredit": r"\bunicredit\b",

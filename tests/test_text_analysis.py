@@ -72,3 +72,13 @@ def test_fines_plural():
 def test_greeting_alone_is_not_the_family_trick():
     assert not analyze_text("Ciao mamma, guarda questo video").has("family")
     assert analyze_text("Ciao mamma, ho cambiato numero").has("family")
+
+
+def test_inps_sender_name_glued_to_a_word_is_still_the_brand():
+    assert analyze_text("INPSinforma: aggiorna il profilo").brands == ("INPS",)
+
+
+def test_suspension_and_formal_entitlement_and_bank_details():
+    assert analyze_text("per evitare la sospensione del servizio").has("threat")
+    assert analyze_text("Gentile cliente, lei ha diritto a un rimborso").has("prize")
+    assert analyze_text("aggiorni le sue coordinate bancarie").has("action")
