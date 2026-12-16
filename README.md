@@ -123,3 +123,7 @@ The `--hidden` option exists only for the single final evaluation. Do not tune r
 ## Disclaimer
 
 Sicuro? gives an automated opinion based on public data and simple rules. It can be wrong. Never enter personal data on a site you are unsure about, and contact your bank or the institution using the official channels.
+
+## License
+
+MIT License. See the LICENSE file.
